@@ -262,15 +262,10 @@ def main() -> None:
     args = parser.parse_args()
 
     # Get credentials from environment variables
-    username = os.environ.get('EPSON_CERT_UPLOAD_USERNAME')
+    # The administrator name may be empty: some devices have no administrator
+    # name set and are logged in to with the password alone.
+    username = os.environ.get('EPSON_CERT_UPLOAD_USERNAME', '')
     password = os.environ.get('EPSON_CERT_UPLOAD_PASSWORD')
-
-    if not username:
-        print(
-            'Error: EPSON_CERT_UPLOAD_USERNAME environment variable not set',
-            file=sys.stderr,
-        )
-        sys.exit(1)
 
     if not password:
         print(

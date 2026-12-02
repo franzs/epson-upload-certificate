@@ -78,10 +78,10 @@ export EPSON_CERT_UPLOAD_PASSWORD="your_password"
 
 ### Environment Variables
 
-The following environment variables must be set:
+The following environment variables are used:
 
-- `EPSON_CERT_UPLOAD_USERNAME`: Admin username for the printer/scanner
-- `EPSON_CERT_UPLOAD_PASSWORD`: Admin password for the printer/scanner
+- `EPSON_CERT_UPLOAD_USERNAME`: Admin username for the printer/scanner (optional: leave unset or empty for devices without an administrator name, which are logged in to with the password alone)
+- `EPSON_CERT_UPLOAD_PASSWORD`: Admin password for the printer/scanner (required)
 
 ## Certificate Requirements
 
