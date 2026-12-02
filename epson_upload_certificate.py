@@ -47,6 +47,9 @@ def authenticate(
             'INPUTT_PASSWORD': password,
             'INPUTT_ACCSESSMETHOD': 0,
             'INPUTT_DUMMY': '',
+            # Hidden field of the login form. Newer Web Config versions
+            # (seen on the WF-C5890 Series) answer 404 without it.
+            'SEL_SESSIONTYPE': "ADMIN",
         },
         timeout=timeout,
     )
