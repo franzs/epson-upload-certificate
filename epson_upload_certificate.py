@@ -277,6 +277,13 @@ def main() -> None:
         default=30,
         help='Request timeout in seconds (default: 30)',
     )
+    parser.add_argument(
+        '--insecure',
+        action='store_true',
+        help='Never verify the TLS certificate of the device, also when a '
+        'CA-signed certificate is active (for a device that presents an '
+        'incomplete chain)',
+    )
 
     args = parser.parse_args()
 
@@ -313,7 +320,7 @@ def main() -> None:
 
     cert_type = data['cert_type']
 
-    if cert_type == CERT_TYPE_CA:
+    if cert_type == CERT_TYPE_CA and not args.insecure:
         s.verify = True
 
     # get the cert update form iframe and its token
