@@ -55,6 +55,12 @@ def authenticate(
     )
     r.raise_for_status()
 
+    # The device answers with HTTP 200 whether the login succeeds or not. Only a
+    # successful login sets a session cookie (EPSON_COOKIE_SESSION); a wrong
+    # password or a temporary lockout does not.
+    if not r.cookies:
+        raise EpsonError(f'Login failed at {set_url} (no session cookie received)')
+
 
 def _fetch_and_parse_form(
     s: requests.Session, url: str, timeout: float, url_path: str
