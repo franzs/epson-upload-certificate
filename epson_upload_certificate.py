@@ -159,11 +159,9 @@ def upload_cert(
     certs = split_cert_chain(cert)
 
     with open(key, 'r', encoding="utf-8") as key_file:
-        key_content = key_file.read()
-
-    files = {
-        'key': key_content,
-    }
+        files = {
+            'key': key_file.read(),
+        }
 
     for certno, cert_pem in enumerate(certs):
         files[f'cert{certno}'] = cert_pem
