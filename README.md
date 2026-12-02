@@ -18,7 +18,7 @@ The idea and the original Python script come from [Fazal Majid](https://blog.maj
 ## Features
 
 - Automated certificate upload via Epson's web interface
-- Supports certificate chains (up to 3 certificates)
+- Supports certificate chains (up to 4 certificates)
 - Secure credential handling via environment variables
 - Configurable request timeout
 - Comprehensive error handling and validation
@@ -26,7 +26,7 @@ The idea and the original Python script come from [Fazal Majid](https://blog.maj
 
 ## Requirements
 
-- Python 3.6 or higher
+- Python 3.9 or higher
 - `requests` library
 - `html5lib` library
 
@@ -86,7 +86,7 @@ The following environment variables must be set:
 ## Certificate Requirements
 
 - **Format**: PEM or DER format
-- **Certificate Chain**: Maximum of 3 certificates
+- **Certificate Chain**: Maximum of 4 certificates
 - **Private Key**: Must match the certificate
 - **Bundled Certificates**: Supported (automatically split)
 
@@ -106,9 +106,9 @@ The following environment variables must be set:
 - The device's web interface may have changed
 - Check if your device model is supported
 
-### "Too many certificates found"
+### "Too many certificates (…), maximum is 4"
 
-- Epson devices support a maximum of 3 certificates in the chain
+- The script uploads a maximum of 4 certificates in the chain
 - Remove intermediate certificates if possible
 
 ### Connection timeout
