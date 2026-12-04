@@ -127,6 +127,7 @@ This script has been tested with the following Epson devices:
 
 - EcoTank ET-16600
 - WorkForce DS-730N
+- WorkForce Pro WF-C5890 Series
 
 If you successfully use this with other Epson models, please open an issue or PR to add it to the list!
 
