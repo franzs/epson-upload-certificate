@@ -78,10 +78,10 @@ export EPSON_CERT_UPLOAD_PASSWORD="your_password"
 
 ### Environment Variables
 
-The following environment variables must be set:
+The following environment variables are used:
 
-- `EPSON_CERT_UPLOAD_USERNAME`: Admin username for the printer/scanner
-- `EPSON_CERT_UPLOAD_PASSWORD`: Admin password for the printer/scanner
+- `EPSON_CERT_UPLOAD_USERNAME`: Admin username for the printer/scanner (optional: leave unset or empty for devices without an administrator name, which are logged in to with the password alone)
+- `EPSON_CERT_UPLOAD_PASSWORD`: Admin password for the printer/scanner (required)
 
 ## Certificate Requirements
 
@@ -127,6 +127,7 @@ This script has been tested with the following Epson devices:
 
 - EcoTank ET-16600
 - WorkForce DS-730N
+- WorkForce Pro WF-C5890 Series
 
 If you successfully use this with other Epson models, please open an issue or PR to add it to the list!
 
