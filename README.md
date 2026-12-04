@@ -75,6 +75,7 @@ export EPSON_CERT_UPLOAD_PASSWORD="your_password"
 - `--cert`: Path to the certificate file (required)
 - `--key`: Path to the private key file (required)
 - `--timeout`: Request timeout in seconds (default: 30)
+- `--insecure`: Never verify the TLS certificate of the device, also when a CA-signed certificate is active
 
 ### Environment Variables
 
