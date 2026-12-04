@@ -8,7 +8,7 @@ import sys
 import time
 
 from typing import Any
-from urllib.parse import urljoin
+from urllib.parse import parse_qs, urljoin, urlparse
 
 import html5lib
 import requests
@@ -54,6 +54,12 @@ def authenticate(
         timeout=timeout,
     )
     r.raise_for_status()
+
+    # The device answers with HTTP 200 whether the login succeeds or not. Only a
+    # successful login sets a session cookie (EPSON_COOKIE_SESSION); a wrong
+    # password or a temporary lockout does not.
+    if not r.cookies:
+        raise EpsonError(f'Login failed at {set_url} (no session cookie received)')
 
 
 def _fetch_and_parse_form(
@@ -167,8 +173,14 @@ def upload_cert(
     r = s.post(upload_url, files=files, data=post_data, timeout=timeout)
     r.raise_for_status()
 
-    if 'Shutting down' not in r.text and 'Setup complete' not in r.text:
-        raise EpsonError(f'Missing success message in response at {upload_url}')
+    # The device redirects to the form's return_path with a numeric result code,
+    # e.g. CA_OVERWRITE_IMPORT_RESULT?result=0. 0 means success; any other value
+    # is an error (e.g. 5 for a certificate that does not match the key).
+    result = parse_qs(urlparse(r.url).query).get('result', [None])[0]
+    if result != '0':
+        raise EpsonError(
+            f'Certificate import failed at {upload_url} (result code: {result})'
+        )
 
 
 def wait_for_reauthentication(
@@ -193,7 +205,7 @@ def wait_for_reauthentication(
 
             # If authentication succeeds, the service is up.
             return
-        except requests.exceptions.RequestException:
+        except (requests.exceptions.RequestException, EpsonError):
             # This is expected while the service is restarting.
             pass
 
@@ -219,8 +231,15 @@ def set_ca_cert_type(
     r = s.post(set_url, data=post_data, timeout=timeout)
     r.raise_for_status()
 
-    if 'Shutting down' not in r.text:
-        raise EpsonError(f'Missing success message in response at {set_url}')
+
+def verify_ca_cert_type(s: requests.Session, url: str, timeout: float) -> None:
+    """Check that the device is set to use the CA-signed certificate."""
+    data = get_form_data_and_ca_cert_type(s, url, timeout)
+
+    if data['cert_type'] != CERT_TYPE_CA:
+        raise EpsonError(
+            f'Certificate type is {data["cert_type"]}, expected {CERT_TYPE_CA}'
+        )
 
 
 def validate_file(path: str) -> str:
@@ -281,7 +300,7 @@ def main() -> None:
     # authenticate
     try:
         authenticate(s, args.url, args.timeout, username, password)
-    except requests.RequestException as e:
+    except (requests.RequestException, EpsonError) as e:
         print(f'Authentication attempt failed: {e}', file=sys.stderr)
         sys.exit(1)
 
@@ -332,6 +351,14 @@ def main() -> None:
             set_ca_cert_type(s, args.url, args.timeout, data)
         except (EpsonError, requests.RequestException) as e:
             print(f'Setting CA certificate type failed: {e}', file=sys.stderr)
+            sys.exit(1)
+
+        # wait for the service to restart with the CA-signed certificate
+        try:
+            wait_for_reauthentication(s, args.url, args.timeout, username, password)
+            verify_ca_cert_type(s, args.url, args.timeout)
+        except (TimeoutError, EpsonError, requests.RequestException) as e:
+            print(f'Verifying CA certificate type failed: {e}', file=sys.stderr)
             sys.exit(1)
 
     print('Epson certificate successfully uploaded to printer.')

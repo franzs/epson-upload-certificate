@@ -96,10 +96,16 @@ The following environment variables are used:
 
 ## Troubleshooting
 
-### "Authentication failed with status code 401"
+### "Login failed at … (no session cookie received)"
 
 - Verify your username and password are correct
+- After a failed login, the device may refuse further logins for a short while; wait a minute and try again
 - Ensure the device's web interface is accessible
+
+### "Certificate import failed at … (result code: …)"
+
+- The device rejected the uploaded files; a result code other than `0` means failure (e.g. `5` for a certificate that does not match the private key)
+- Verify that the certificate and the private key belong together
 
 ### "Setup token not found in form"
 
