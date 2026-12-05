@@ -22,7 +22,7 @@ The idea and the original Python script come from [Fazal Majid](https://blog.maj
 - Secure credential handling via environment variables
 - Configurable request timeout
 - Comprehensive error handling and validation
-- PEM/DER format support
+- PEM format support
 
 ## Requirements
 
@@ -75,18 +75,18 @@ export EPSON_CERT_UPLOAD_PASSWORD="your_password"
 - `--cert`: Path to the certificate file (required)
 - `--key`: Path to the private key file (required)
 - `--timeout`: Request timeout in seconds (default: 30)
-- `--insecure`: Never verify the TLS certificate of the device, also when a CA-signed certificate is active
+- `--insecure`: Never verify the TLS certificate of the device, even when a CA-signed certificate is active
 
 ### Environment Variables
 
 The following environment variables are used:
 
-- `EPSON_CERT_UPLOAD_USERNAME`: Admin username for the printer/scanner (optional: leave unset or empty for devices without an administrator name, which are logged in to with the password alone)
+- `EPSON_CERT_UPLOAD_USERNAME`: Admin username for the printer/scanner (optional: leave unset or empty for devices without an administrator name, where you log in with the password alone)
 - `EPSON_CERT_UPLOAD_PASSWORD`: Admin password for the printer/scanner (required)
 
 ## Certificate Requirements
 
-- **Format**: PEM or DER format
+- **Format**: PEM
 - **Certificate Chain**: Maximum of 4 certificates
 - **Private Key**: Must match the certificate
 - **Bundled Certificates**: Supported (automatically split)
@@ -144,4 +144,4 @@ This project is licensed under the GNU General Public License v3.0 - see the [LI
 
 ## Disclaimer
 
-This is an unofficial tool and is not affiliated with or endorsed by Epson. Use at your own risk. Always backup your printer configuration before making changes.
+This is an unofficial tool and is not affiliated with or endorsed by Epson. Use at your own risk. Always back up your printer configuration before making changes.
