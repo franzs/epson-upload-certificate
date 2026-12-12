@@ -1,0 +1,10 @@
+.coverage
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+dist/
+.venv/
+*.crt
+*.key
+*.pem
