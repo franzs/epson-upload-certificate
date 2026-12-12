@@ -1,0 +1,25 @@
+name: ci
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  python:
+    uses: franzs/python-workflows/.github/workflows/python-ci.yml@v1
+    permissions:
+      contents: read
+  # Single required check for branch protection, independent of the jobs above.
+  quality-gate:
+    name: quality-gate
+    if: always()
+    needs: [python]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check results of all jobs
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = success ] || exit 1
+          done

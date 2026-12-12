@@ -26,29 +26,16 @@ The idea and the original Python script come from [Fazal Majid](https://blog.maj
 
 ## Requirements
 
-- Python 3.9 or higher
-- `requests` library
-- `html5lib` library
+- Python 3.10 or higher
 
 ## Installation
 
-Clone this repository:
+Install from PyPI, e.g. with [pipx](https://pipx.pypa.io/) or [uv](https://docs.astral.sh/uv/):
 
 ```bash
-git clone https://github.com/franzs/epson-upload-certificate.git
-cd epson-upload-certificate
-```
-
-Install required dependencies:
-
-```bash
-pip install requests html5lib
-```
-
-Or using `requirements.txt`:
-
-```bash
-pip install -r requirements.txt
+pipx install epson-upload-certificate
+# or
+uv tool install epson-upload-certificate
 ```
 
 ## Usage
@@ -59,7 +46,7 @@ pip install -r requirements.txt
 export EPSON_CERT_UPLOAD_USERNAME="admin"
 export EPSON_CERT_UPLOAD_PASSWORD="your_password"
 
-./epson_upload_certificate.py \
+epson-upload-certificate \
   --url https://printer.example.com \
   --cert /path/to/certificate.pem \
   --key /path/to/private-key.pem
@@ -137,6 +124,21 @@ This script has been tested with the following Epson devices:
 - WorkForce Pro WF-C5890 Series
 
 If you successfully use this with other Epson models, please open an issue or PR to add it to the list!
+
+## Development
+
+The project is managed with [uv](https://docs.astral.sh/uv/). Run the checks locally:
+
+```bash
+uv run ruff check
+uv run ruff format --check
+uv run mypy
+uv run pytest --cov
+```
+
+The tests in `tests/` use a mocked HTTP session, so no device is needed.
+
+Releases are created automatically from merged pull requests; pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/) (e.g. `fix: handle missing session cookie`).
 
 ## License
 

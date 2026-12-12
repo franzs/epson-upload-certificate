@@ -1,0 +1,84 @@
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[project]
+name = "epson-upload-certificate"
+dynamic = ["version"]
+description = "Upload TLS certificates to Epson network printers and scanners via their web interface"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "Franz Schwartau" }]
+requires-python = ">=3.10"
+dependencies = [
+    "html5lib",
+    "requests",
+    "urllib3",
+]
+classifiers = [
+    "Environment :: Console",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Printing",
+    "Topic :: Security :: Cryptography",
+]
+
+[project.urls]
+Homepage = "https://github.com/franzs/epson-upload-certificate"
+Issues = "https://github.com/franzs/epson-upload-certificate/issues"
+
+[project.scripts]
+epson-upload-certificate = "epson_upload_certificate:main"
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["epson_upload_certificate.py"]
+
+[tool.hatch.build.targets.sdist]
+include = ["epson_upload_certificate.py", "tests/", "README.md", "LICENSE"]
+
+[dependency-groups]
+dev = [
+    "mypy==2.4.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff==0.17.6",
+    "types-html5lib>=1.1.11.20260518",
+    "types-requests>=2.33.0.20261030",
+]
+
+[tool.uv]
+exclude-newer = "3 days"
+cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
+
+[tool.semantic_release]
+allow_zero_version = false  # first release is 1.0.0
+major_on_zero = false       # breaking changes in 0.x only bump the minor version
+tag_format = "v{version}"
+
+[tool.semantic_release.commit_parser_options]
+ignore_merge_commits = false  # the merge commit carries the pull request title
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.ruff.lint]
+extend-select = ["B", "I", "PYI", "RUF", "SIM", "UP"]
+
+[tool.mypy]
+strict = true
+files = ["epson_upload_certificate.py", "tests"]
+python_version = "3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["epson_upload_certificate"]
+
+[tool.coverage.report]
+show_missing = true
