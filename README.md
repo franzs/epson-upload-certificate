@@ -63,6 +63,7 @@ epson-upload-certificate \
 - `--key`: Path to the private key file (required)
 - `--timeout`: Request timeout in seconds (default: 30)
 - `--insecure`: Never verify the TLS certificate of the device, even when a CA-signed certificate is active
+- `-V`, `--version`: Print the version and exit
 
 ### Environment Variables
 
