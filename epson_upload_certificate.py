@@ -6,7 +6,6 @@ import argparse
 import os
 import sys
 import time
-
 from typing import Any
 from urllib.parse import parse_qs, urljoin, urlparse
 
@@ -49,7 +48,7 @@ def authenticate(
             'INPUTT_DUMMY': '',
             # Hidden field of the login form. Newer Web Config versions
             # (seen on the WF-C5890 Series) answer 404 without it.
-            'SEL_SESSIONTYPE': "ADMIN",
+            'SEL_SESSIONTYPE': 'ADMIN',
         },
         timeout=timeout,
     )
@@ -117,7 +116,7 @@ def get_form_data_and_ca_cert_type(
 
 def split_cert_chain(cert_path: str) -> list[str]:
     """Split a PEM file into its individual certificate components."""
-    with open(cert_path, 'r', encoding="utf-8") as f:
+    with open(cert_path, encoding='utf-8') as f:
         lines = f.readlines()
 
     certs: list[str] = []
@@ -158,7 +157,7 @@ def upload_cert(
 
     certs = split_cert_chain(cert)
 
-    with open(key, 'r', encoding="utf-8") as key_file:
+    with open(key, encoding='utf-8') as key_file:
         files = {
             'key': key_file.read(),
         }
@@ -211,7 +210,7 @@ def wait_for_reauthentication(
 
     # If the loop completes without returning, we've timed out.
     raise TimeoutError(
-        f"Service did not become available within {total_wait_time} seconds."
+        f'Service did not become available within {total_wait_time} seconds.'
     )
 
 
