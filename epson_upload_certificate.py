@@ -6,6 +6,7 @@ import argparse
 import os
 import sys
 import time
+from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 from urllib.parse import parse_qs, urljoin, urlparse
 
@@ -250,6 +251,14 @@ def validate_file(path: str) -> str:
     return path
 
 
+def get_version() -> str:
+    """Return the version of the installed package."""
+    try:
+        return version('epson-upload-certificate')
+    except PackageNotFoundError:
+        return 'unknown'
+
+
 def main() -> None:
     """Main method run when executing the file from console."""
     # Parse command line arguments
@@ -280,6 +289,9 @@ def main() -> None:
         help='Never verify the TLS certificate of the device, also when a '
         'CA-signed certificate is active (for a device that presents an '
         'incomplete chain)',
+    )
+    parser.add_argument(
+        '-V', '--version', action='version', version=f'%(prog)s {get_version()}'
     )
 
     args = parser.parse_args()

@@ -1,6 +1,7 @@
 """Tests for epson_upload_certificate."""
 
 import argparse
+from importlib.metadata import PackageNotFoundError
 from pathlib import Path
 from typing import Any
 from unittest import mock
@@ -251,3 +252,26 @@ def test_main_without_password(
         euc.main()
     assert exc.value.code == 1
     assert 'EPSON_CERT_UPLOAD_PASSWORD' in capsys.readouterr().err
+
+
+def test_main_version(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr('sys.argv', ['epson-upload-certificate', '-V'])
+    with (
+        mock.patch('epson_upload_certificate.version', return_value='1.2.3'),
+        pytest.raises(SystemExit) as exc,
+    ):
+        euc.main()
+    assert exc.value.code == 0
+    assert capsys.readouterr().out == 'epson-upload-certificate 1.2.3\n'
+
+
+# get_version
+
+
+def test_get_version_not_installed() -> None:
+    with mock.patch(
+        'epson_upload_certificate.version', side_effect=PackageNotFoundError
+    ):
+        assert euc.get_version() == 'unknown'
