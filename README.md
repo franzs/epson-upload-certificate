@@ -58,7 +58,7 @@ epson-upload-certificate \
 
 ### Command Line Options
 
-- `--url`: Base URL of the Epson printer/scanner (required)
+- `--url`: Base URL of the Epson printer/scanner (required). Only `https` is allowed and the URL must not contain a path; if the scheme is omitted (e.g. `printer.example.com`), `https://` is assumed
 - `--cert`: Path to the certificate file (required)
 - `--key`: Path to the private key file (required)
 - `--timeout`: Request timeout in seconds (default: 30)

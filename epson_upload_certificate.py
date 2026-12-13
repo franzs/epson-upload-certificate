@@ -8,7 +8,7 @@ import sys
 import time
 from importlib.metadata import PackageNotFoundError, version
 from typing import Any
-from urllib.parse import parse_qs, urljoin, urlparse
+from urllib.parse import parse_qs, urljoin, urlparse, urlsplit
 
 import html5lib
 import requests
@@ -251,6 +251,38 @@ def validate_file(path: str) -> str:
     return path
 
 
+def validate_url(url: str) -> str:
+    """Validate the base URL of the device and return it normalized.
+
+    The scheme defaults to https if none is given; any other scheme is
+    rejected. The URL must not contain a path, query or fragment: the web
+    interface of the device lives at the root path. The result is returned
+    as scheme and host (and port, if given) followed by a single slash.
+    """
+    normalized = url.strip()
+    if '://' not in normalized:
+        normalized = f'https://{normalized}'
+
+    parts = urlsplit(normalized)
+    if parts.scheme.lower() != 'https':
+        raise argparse.ArgumentTypeError(f'URL must use https: {url}')
+
+    try:
+        parts.port  # noqa: B018 - raises ValueError on an invalid port
+    except ValueError:
+        raise argparse.ArgumentTypeError(f'Invalid port in URL: {url}') from None
+
+    if not parts.hostname:
+        raise argparse.ArgumentTypeError(f'URL has no host: {url}')
+
+    if parts.path.strip('/') or parts.query or parts.fragment:
+        raise argparse.ArgumentTypeError(
+            f'URL must not contain a path, query or fragment: {url}'
+        )
+
+    return f'{parts.scheme}://{parts.netloc}/'
+
+
 def get_version() -> str:
     """Return the version of the installed package."""
     try:
@@ -269,7 +301,10 @@ def main() -> None:
     parser.add_argument(
         '--url',
         required=True,
-        help='Base URL of the Epson printer (e.g., https://myepson.example.com/)',
+        type=validate_url,
+        help='Base URL of the Epson printer, https only and without a path; '
+        'the scheme may be omitted '
+        '(e.g., myepson.example.com or https://myepson.example.com/)',
     )
     parser.add_argument(
         '--cert', required=True, type=validate_file, help='Path to the certificate file'
