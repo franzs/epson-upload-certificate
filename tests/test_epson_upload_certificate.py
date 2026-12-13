@@ -92,6 +92,50 @@ def test_validate_file_unreadable(tmp_path: Path) -> None:
         euc.validate_file(path)
 
 
+# validate_url
+
+
+@pytest.mark.parametrize(
+    ('url', 'expected'),
+    [
+        ('printer', 'https://printer/'),
+        ('printer.example.com/', 'https://printer.example.com/'),
+        ('printer:8443', 'https://printer:8443/'),
+        ('https://printer', 'https://printer/'),
+        ('https://printer//', 'https://printer/'),
+        ('HTTPS://printer', 'https://printer/'),
+        ('  https://printer  ', 'https://printer/'),
+        ('https://printer/', 'https://printer/'),
+        ('https://[::1]:8443', 'https://[::1]:8443/'),
+    ],
+)
+def test_validate_url_ok(url: str, expected: str) -> None:
+    assert euc.validate_url(url) == expected
+
+
+@pytest.mark.parametrize(
+    ('url', 'message'),
+    [
+        ('http://printer', 'must use https'),
+        ('ftp://printer', 'must use https'),
+        ('', 'has no host'),
+        ('/', 'has no host'),
+        ('//printer', 'has no host'),
+        ('https://', 'has no host'),
+        ('https://:443', 'has no host'),
+        ('http:printer', 'Invalid port'),
+        ('printer:abc', 'Invalid port'),
+        ('https://printer/epson', 'path, query or fragment'),
+        ('printer/epson/', 'path, query or fragment'),
+        ('printer/?a=b', 'path, query or fragment'),
+        ('printer/#top', 'path, query or fragment'),
+    ],
+)
+def test_validate_url_invalid(url: str, message: str) -> None:
+    with pytest.raises(argparse.ArgumentTypeError, match=message):
+        euc.validate_url(url)
+
+
 # authenticate
 
 
@@ -252,6 +296,20 @@ def test_main_without_password(
         euc.main()
     assert exc.value.code == 1
     assert 'EPSON_CERT_UPLOAD_PASSWORD' in capsys.readouterr().err
+
+
+def test_main_rejects_http(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    cert = write(tmp_path, 'cert.pem', CERT.format(n=0))
+    key = write(tmp_path, 'key.pem', KEY)
+    monkeypatch.setattr(
+        'sys.argv', ['prog', '--url', 'http://p/', '--cert', cert, '--key', key]
+    )
+    with pytest.raises(SystemExit) as exc:
+        euc.main()
+    assert exc.value.code == 2
+    assert 'URL must use https' in capsys.readouterr().err
 
 
 def test_main_version(
