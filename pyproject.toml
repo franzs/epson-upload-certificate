@@ -42,10 +42,10 @@ include = ["epson_upload_certificate.py", "tests/", "README.md", "LICENSE"]
 
 [dependency-groups]
 dev = [
-    "mypy==2.4.1",
+    "mypy==2.5.0",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
-    "ruff==0.17.7",
+    "ruff==0.17.8",
     "types-html5lib>=1.1.11.20260518",
     "types-requests>=2.33.0.20261030",
 ]
