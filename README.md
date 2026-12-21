@@ -26,7 +26,7 @@ The idea and the original Python script come from [Fazal Majid](https://blog.maj
 
 ## Requirements
 
-- Python 3.10 or higher
+- Python 3.11 or higher
 
 ## Installation
 

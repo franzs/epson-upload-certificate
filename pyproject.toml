@@ -10,7 +10,7 @@ readme = "README.md"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 authors = [{ name = "Franz Schwartau" }]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "html5lib",
     "requests",
@@ -71,7 +71,7 @@ extend-select = ["B", "I", "PYI", "RUF", "SIM", "UP"]
 [tool.mypy]
 strict = true
 files = ["epson_upload_certificate.py", "tests"]
-python_version = "3.10"
+python_version = "3.11"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
